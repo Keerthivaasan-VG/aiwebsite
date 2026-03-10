@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --surface: #ffffff;
+  --border: #e0e8ff;
+  --accent: #ff85a1;
+  --accent2: #a78bfa;
+  --accent3: #34d399;
+  --text: #2d2d4e;
+  --text-dim: #8888aa;
+  --text-muted: #bbbbcc;
+  --sidebar-w: 190px;
+  --mint: #7ecfbe;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.nav {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0 20px;
+  flex-shrink: 0;
+  box-shadow: 2px 0 12px rgba(167,139,250,0.07);
+}
+.nav-logo {
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--accent2);
+  padding: 0 20px 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.nav-logo span { color: var(--accent); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px;
+  cursor: pointer;
+  font-size: 14px; font-weight: 700;
+  color: var(--text-dim);
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  border-radius: 0 12px 12px 0;
+  margin-right: 12px;
+}
+.nav-item:hover { background: #f5f0ff; color: var(--accent2); }
+.nav-item.active { background: linear-gradient(90deg,#f5f0ff,#fdf0f5); color: var(--accent2); border-left-color: var(--accent2); }
+.nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+
+/* ── CONTENT ── */
+.content { flex: 1; overflow: hidden; position: relative; }
+.screen { position: absolute; inset: 0; padding: 28px 32px; overflow-y: auto; display: none; animation: fadeIn 0.25s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.screen-title { font-size: 10px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
+
+/* ══ HOME / CHIBI ══ */
+.home-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  height: calc(100vh - 100px);
+}
+
+.character-stage {
+  background: linear-gradient(160deg, #fde8f5 0%, #e8e0ff 50%, #d8f5ee 100%);
+  border-radius: 24px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 420px;
+  user-select: none;
+}
+
+.stage-circle { position: absolute; border-radius: 50%; opacity: 0.15; pointer-events: none; }
+.stage-circle.c1 { width: 280px; height: 280px; background: var(--accent); top: -60px; left: -60px; }
+.stage-circle.c2 { width: 200px; height: 200px; background: var(--accent2); bottom: 40px; right: -50px; }
+.stage-circle.c3 { width: 120px; height: 120px; background: var(--mint); top: 30px; right: 30px; }
+
+/* Speech bubble */
+.speech-bubble {
+  position: absolute;
+  top: 18px; left: 50%; transform: translateX(-50%);
+  background: white;
+  border: 2.5px solid var(--accent);
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 13px; font-weight: 800;
+  color: var(--text);
+  box-shadow: 0 4px 18px rgba(255,133,161,0.22);
+  animation: bubblePop 0.3s cubic-bezier(.36,2,.6,1);
+  z-index: 10;
+  max-width: 270px;
+  text-align: center;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -13px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 13px solid var(--accent);
+}
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -9px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid white;
+  z-index: 1;
+}
+@keyframes bubblePop { from { transform:translateX(-50%) scale(0.6); opacity:0; } to { transform:translateX(-50%) scale(1); opacity:1; } }
+
+/* Chibi wrapper */
+.chibi-wrap {
+  position: relative;
+  width: 260px;
+  height: 270px;
+  flex-shrink: 0;
+  animation: idle 3s ease-in-out infinite;
+  z-index: 2;
+  filter: drop-shadow(0 12px 28px rgba(255,133,161,0.28));
+}
+@keyframes idle {
+  0%,100% { transform: translateY(0px) rotate(0deg); }
+  30% { transform: translateY(-7px) rotate(0.6deg); }
+  70% { transform: translateY(-3px) rotate(-0.5deg); }
+}
+.chibi-wrap.excited { animation: excitedBounce 0.35s ease-in-out 3; }
+@keyframes excitedBounce {
+  0%,100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-14px) rotate(-3deg); }
+  75% { transform: translateY(-8px) rotate(3deg); }
+}
+
+.shelf {
+  width: 100%;
+  height: 30px;
+  background: linear-gradient(180deg,rgba(255,255,255,0.85),rgba(220,232,255,0.4));
+  border-top: 2px solid rgba(167,139,250,0.18);
+  z-index: 1;
+}
+
+/* Eye blink */
+.eye-open { animation: blink 4s ease-in-out infinite; transform-origin: center; }
+.eye-open.left  { animation-delay: 0s; }
+.eye-open.right { animation-delay: 0.06s; }
+@keyframes blink {
+  0%,88%,100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.05); }
+}
+
+/* Blush pulse */
+.blush { animation: blushPulse 2.8s ease-in-out infinite; }
+@keyframes blushPulse {
+  0%,100% { opacity:0.5; }
+  50% { opacity:0.85; }
+}
+
+/* Sparkles */
+.sparkle {
+  position: absolute;
+  font-size: 18px;
+  animation: sparkleFly 0.9s ease-out forwards;
+  pointer-events: none;
+  z-index: 20;
+}
+@keyframes sparkleFly {
+  0%  { opacity:1; transform:translate(0,0) scale(0.4); }
+  100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.3); }
+}
+
+/* ── RIGHT PANEL ── */
+.right-panel { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+
+.stat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.stat-card::before { content: attr(data-emoji); position:absolute; right:14px; top:14px; font-size:28px; opacity:0.13; }
+.stat-card h3 { font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+.stat-card .val { font-size:28px; font-weight:900; font-family:'Space Mono',monospace; color:var(--accent2); }
+.stat-card .sub { font-size:12px; color:var(--text-dim); margin-top:2px; font-weight:600; }
+
+.mood-card {
+  background: linear-gradient(135deg,#fff0f5,#f5f0ff);
+  border: 1.5px solid #ffd6e7;
+  border-radius: 18px;
+  padding: 18px 20px;
+  flex-shrink: 0;
+}
+.mood-card h3 { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:12px; }
+.mood-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.mood-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: white;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.mood-btn:hover { transform:scale(1.08); box-shadow:0 4px 12px rgba(255,133,161,0.2); }
+.mood-btn.active { background:var(--accent); color:white; border-color:var(--accent); }
+
+.chat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  flex: 1;
+  flex-shrink: 0;
+}
+.chat-card h3 { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:10px; }
+.chat-input-row { display:flex; gap:8px; }
+.chat-input {
+  flex:1; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:12px; padding:9px 14px;
+  font-family:'Nunito',sans-serif; font-size:13px; font-weight:600;
+  color:var(--text); outline:none;
+}
+.chat-input:focus { border-color:var(--accent2); }
+.chat-send {
+  background:var(--accent); border:none; border-radius:12px;
+  padding:9px 16px; color:white; font-size:16px; cursor:pointer; transition:transform 0.1s;
+}
+.chat-send:hover { transform:scale(1.1); }
+
+/* ══ MUSIC ══ */
+.music-layout { display:grid; grid-template-columns:1fr 300px; gap:16px; max-width:860px; }
+.now-playing { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:32px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.album-art { width:155px; height:155px; background:linear-gradient(135deg,var(--accent2),var(--accent)); border-radius:16px; margin-bottom:20px; display:flex; align-items:center; justify-content:center; font-size:52px; box-shadow:0 14px 38px rgba(167,139,250,0.25); }
+.track-name { font-size:20px; font-weight:800; margin-bottom:4px; }
+.track-artist { font-size:13px; color:var(--text-dim); font-weight:600; margin-bottom:22px; }
+.progress-bar { width:100%; height:5px; background:var(--border); border-radius:3px; margin-bottom:8px; cursor:pointer; }
+.progress-fill { width:38%; height:100%; background:var(--accent); border-radius:3px; position:relative; }
+.progress-fill::after { content:''; position:absolute; right:-6px; top:-4px; width:13px; height:13px; background:var(--accent); border-radius:50%; box-shadow:0 0 0 3px white; }
+.progress-times { display:flex; justify-content:space-between; font-size:11px; color:var(--text-dim); font-family:'Space Mono'; margin-bottom:20px; }
+.controls { display:flex; align-items:center; gap:14px; }
+.ctrl-btn { width:34px; height:34px; background:none; border:none; color:var(--text-dim); font-size:18px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; border-radius:8px; }
+.ctrl-btn:hover { color:var(--accent2); background:#f5f0ff; }
+.ctrl-btn.play { width:50px; height:50px; background:var(--accent); border-radius:50%; color:white; font-size:20px; }
+.ctrl-btn.play:hover { background:#ff6b8e; }
+.queue { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:18px; overflow-y:auto; }
+.queue h3 { font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px; }
+.queue-item { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:10px; cursor:pointer; transition:background 0.12s; }
+.queue-item:hover { background:var(--bg); }
+.queue-item.active { background:#fdf0f5; }
+.qi-thumb { width:38px; height:38px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.qi-info { flex:1; min-width:0; }
+.qi-title { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qi-artist { font-size:11px; color:var(--text-dim); font-weight:600; }
+.qi-dur { font-size:11px; color:var(--text-muted); font-family:'Space Mono'; }
+
+/* ══ WEATHER ══ */
+.weather-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; max-width:900px; }
+.weather-main { grid-column:1/3; background:linear-gradient(135deg,#c8f5ea,#cce4ff); border:1.5px solid #b0d8f0; border-radius:20px; padding:28px; }
+.weather-icon { font-size:58px; margin-bottom:6px; }
+.weather-temp { font-size:62px; font-weight:900; font-family:'Space Mono'; line-height:1; color:var(--text); }
+.weather-temp sup { font-size:22px; color:var(--text-dim); vertical-align:super; }
+.weather-desc { font-size:15px; color:#5577aa; margin-top:6px; font-weight:700; }
+.weather-loc { font-size:12px; color:#8899bb; margin-top:4px; font-weight:600; }
+.weather-detail { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:22px; display:flex; flex-direction:column; gap:18px; }
+.wd-label { font-size:10px; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); font-weight:800; }
+.wd-value { font-size:22px; font-weight:800; font-family:'Space Mono'; }
+.forecast-row { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+.fc-day { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer; transition:all 0.15s; }
+.fc-day:hover,.fc-day.active { background:#fff0f5; border-color:var(--accent); }
+.fc-day .day { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); font-weight:800; margin-bottom:6px; }
+.fc-day .fc-icon { font-size:20px; margin-bottom:6px; }
+.fc-day .fc-temp { font-size:14px; font-weight:800; font-family:'Space Mono'; }
+.chart-card { grid-column:1/-1; background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:18px 22px; }
+.chart-card h3 { font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px; }
+.chart-bars { display:flex; align-items:flex-end; gap:5px; height:65px; }
+.chart-bar { flex:1; background:linear-gradient(to top,var(--accent),#ffd6e7); border-radius:4px 4px 0 0; cursor:pointer; transition:opacity 0.15s; }
+.chart-bar:hover { opacity:0.7; }
+
+/* ══ SETTINGS ══ */
+.settings-layout { display:grid; grid-template-columns:210px 1fr; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; overflow:hidden; height:calc(100vh - 100px); }
+.settings-nav { border-right:1px solid var(--border); padding:18px 0; }
+.settings-nav-item { display:flex; align-items:center; gap:10px; padding:11px 18px; cursor:pointer; font-size:13px; font-weight:700; color:var(--text-dim); transition:all 0.12s; border-left:3px solid transparent; }
+.settings-nav-item:hover { background:var(--bg); color:var(--accent2); }
+.settings-nav-item.active { background:var(--bg); color:var(--accent2); border-left-color:var(--accent2); }
+.settings-panel { padding:26px; overflow-y:auto; }
+.settings-panel h2 { font-size:18px; font-weight:800; margin-bottom:22px; }
+.setting-group { margin-bottom:26px; }
+.setting-group-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--text-muted); margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.setting-row { display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--border); }
+.setting-row:last-child { border-bottom:none; }
+.setting-label { font-size:14px; font-weight:700; }
+.setting-desc { font-size:12px; color:var(--text-dim); margin-top:2px; font-weight:600; }
+.toggle { width:42px; height:23px; background:var(--border); border-radius:12px; position:relative; cursor:pointer; transition:background 0.2s; flex-shrink:0; }
+.toggle.on { background:var(--accent2); }
+.toggle::after { content:''; position:absolute; left:3px; top:3px; width:17px; height:17px; background:white; border-radius:50%; transition:transform 0.2s; box-shadow:0 1px 4px rgba(0,0,0,0.15); }
+.toggle.on::after { transform:translateX(19px); }
+.slider { -webkit-appearance:none; width:150px; height:4px; background:var(--border); border-radius:2px; outline:none; cursor:pointer; }
+.slider::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; background:var(--accent2); border-radius:50%; }
+.slider-wrap { display:flex; align-items:center; gap:8px; }
+.slider-val { font-size:12px; color:var(--text-dim); font-family:'Space Mono'; width:28px; font-weight:700; }
+.select-box { background:var(--bg); border:1.5px solid var(--border); color:var(--text); font-family:'Nunito'; font-size:13px; font-weight:700; padding:7px 12px; border-radius:10px; cursor:pointer; outline:none; }
+.select-box:focus { border-color:var(--accent2); }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NEX<span>US</span></div>
+  <div class="nav-item active" onclick="showScreen('home',this)"><span class="icon">🏠</span> Normal UI</div>
+  <div class="nav-item" onclick="showScreen('music',this)"><span class="icon">🎵</span> Music</div>
+  <div class="nav-item" onclick="showScreen('weather',this)"><span class="icon">🌤</span> Weather</div>
+  <div class="nav-item" onclick="showScreen('settings',this)"><span class="icon">⚙️</span> Settings</div>
+</nav>
+
+<main class="content">
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="screen-title">Normal UI — AI Assistant</div>
+  <div class="home-layout">
+
+    <div class="character-stage" id="stage" onclick="onStageClick(event)">
+      <div class="stage-circle c1"></div>
+      <div class="stage-circle c2"></div>
+      <div class="stage-circle c3"></div>
+
+      <div class="speech-bubble" id="bubble">Heh~ 🌸 Click me!</div>
+
+      <div class="chibi-wrap" id="chibi">
+        <svg class="chibi" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" width="260" height="260">
+          <!-- Shadow -->
+          <ellipse cx="120" cy="228" rx="52" ry="8" fill="rgba(0,0,0,0.08)"/>
+
+          <!-- BODY -->
+          <rect x="78" y="155" width="84" height="66" rx="24" fill="#222"/>
+          <!-- Shirt detail -->
+          <rect x="100" y="155" width="40" height="66" rx="8" fill="#e8d7a8"/>
+          <!-- Tie/bow -->
+          <polygon points="116,162 124,162 122,172 118,172" fill="#ff85a1"/>
+          <circle cx="120" cy="162" r="3" fill="#ff5580"/>
+
+          <!-- ARMS resting on shelf -->
+          <!-- Left sleeve -->
+          <rect x="52" y="178" width="36" height="24" rx="12" fill="#222" transform="rotate(-6,70,190)"/>
+          <ellipse cx="62" cy="202" rx="13" ry="9" fill="#f5c5a0" transform="rotate(-6,62,202)"/>
+          <!-- Right sleeve -->
+          <rect x="152" y="178" width="36" height="24" rx="12" fill="#222" transform="rotate(6,170,190)"/>
+          <ellipse cx="178" cy="202" rx="13" ry="9" fill="#f5c5a0" transform="rotate(6,178,202)"/>
+
+          <!-- NECK -->
+          <rect x="108" y="140" width="24" height="18" rx="8" fill="#f5c5a0"/>
+
+          <!-- HAIR BACK -->
+          <ellipse cx="120" cy="95" rx="60" ry="58" fill="#ff9ec7"/>
+          <ellipse cx="120" cy="70" rx="46" ry="32" fill="#ff9ec7"/>
+          <!-- Side hair -->
+          <ellipse cx="68" cy="110" rx="22" ry="40" fill="#ff9ec7"/>
+          <ellipse cx="172" cy="110" rx="22" ry="40" fill="#ff9ec7"/>
+
+          <!-- HORN ACCESSORIES (Anya-style hair spikes) -->
+          <polygon points="62,88 50,56 80,74" fill="#1a1a1a"/>
+          <polygon points="178,88 190,56 160,74" fill="#1a1a1a"/>
+          <!-- Horn inner highlight -->
+          <polygon points="64,86 54,62 76,74" fill="#333"/>
+          <polygon points="176,86 186,62 164,74" fill="#333"/>
+
+          <!-- FACE -->
+          <ellipse cx="120" cy="115" rx="50" ry="50" fill="#f5c5a0"/>
+
+          <!-- HAIR FRONT / FRINGE -->
+          <path d="M70,92 Q80,58 120,64 Q160,58 170,92 Q155,74 120,76 Q85,74 70,92Z" fill="#ff9ec7"/>
+          <!-- Hair shine -->
+          <ellipse cx="100" cy="74" rx="10" ry="5" fill="rgba(255,255,255,0.3)" transform="rotate(-15,100,74)"/>
+
+          <!-- EYES -->
+          <ellipse cx="95" cy="115" rx="15" ry="17" fill="white"/>
+          <ellipse cx="145" cy="115" rx="15" ry="17" fill="white"/>
+
+          <!-- Left iris (blinks) -->
+          <g class="eye-open left" style="transform-origin:95px 115px">
+            <ellipse cx="95" cy="118" rx="11" ry="13" fill="#4aae7a"/>
+            <ellipse cx="95" cy="118" rx="7"  ry="9"  fill="#1a6640"/>
+            <ellipse cx="95" cy="116" rx="4.5" ry="5.5" fill="#082a18"/>
+            <ellipse cx="90" cy="112" rx="3.5" ry="4" fill="white"/>
+            <ellipse cx="99" cy="122" rx="1.5" ry="1.8" fill="rgba(255,255,255,0.6)"/>
+          </g>
+          <!-- Right iris (blinks) -->
+          <g class="eye-open right" style="transform-origin:145px 115px">
+            <ellipse cx="145" cy="118" rx="11" ry="13" fill="#4aae7a"/>
+            <ellipse cx="145" cy="118" rx="7"  ry="9"  fill="#1a6640"/>
+            <ellipse cx="145" cy="116" rx="4.5" ry="5.5" fill="#082a18"/>
+            <ellipse cx="140" cy="112" rx="3.5" ry="4" fill="white"/>
+            <ellipse cx="149" cy="122" rx="1.5" ry="1.8" fill="rgba(255,255,255,0.6)"/>
+          </g>
+
+          <!-- Eyelashes -->
+          <path d="M82,100 Q89,95 95,97 Q101,95 108,100" fill="none" stroke="#2d1010" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M132,100 Q139,95 145,97 Q151,95 158,100" fill="none" stroke="#2d1010" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- BLUSH -->
+          <ellipse class="blush" cx="78"  cy="132" rx="13" ry="8" fill="#ff9ab0" opacity="0.6"/>
+          <ellipse class="blush" cx="162" cy="132" rx="13" ry="8" fill="#ff9ab0" opacity="0.6"/>
+
+          <!-- NOSE -->
+          <ellipse cx="120" cy="126" rx="3.5" ry="2" fill="#e8a080"/>
+
+          <!-- MOUTH (happy) -->
+          <path id="mouth" d="M105,136 Q120,150 135,136" stroke="#cc5060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Teeth peek -->
+          <path d="M109,137 Q120,147 131,137 L131,140 Q120,148 109,140Z" fill="white"/>
+
+          <!-- Excited motion lines (hidden by default) -->
+          <g id="motion-lines" opacity="0" style="transition:opacity 0.1s">
+            <line x1="40" y1="88"  x2="25" y2="80"  stroke="#ff9ec7" stroke-width="2" stroke-linecap="round"/>
+            <line x1="38" y1="100" x2="22" y2="98"  stroke="#ff9ec7" stroke-width="2" stroke-linecap="round"/>
+            <line x1="200" y1="88"  x2="215" y2="80"  stroke="#ff9ec7" stroke-width="2" stroke-linecap="round"/>
+            <line x1="202" y1="100" x2="218" y2="98"  stroke="#ff9ec7" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- Happy marks -->
+          <g id="happy-marks" opacity="0" style="transition:opacity 0.1s">
+            <line x1="132" y1="54" x2="139" y2="46" stroke="#ff85a1" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="140" y1="57" x2="145" y2="48" stroke="#ff85a1" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="shelf"></div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="stat-card" data-emoji="💫">
+        <h3>Mood</h3>
+        <div class="val" id="mood-val">Curious 👀</div>
+        <div class="sub">Current AI state</div>
+      </div>
+
+      <div class="mood-card">
+        <h3>Interact</h3>
+        <div class="mood-btns">
+          <button class="mood-btn" onclick="setMood('excited','Waaah~!! 🎉 So exciting!!',this)">🎉 Excite</button>
+          <button class="mood-btn" onclick="setMood('happy','Heh~ 😁 I am happy!',this)">😁 Happy</button>
+          <button class="mood-btn" onclick="setMood('shy','Eh...? 😳 Stop staring!',this)">😳 Shy</button>
+          <button class="mood-btn" onclick="setMood('sleepy','Zzz... 💤 Sleepy...',this)">💤 Sleepy</button>
+          <button class="mood-btn" onclick="setMood('greet','Mission... complete! 🕵️',this)">🕵️ Mission</button>
+        </div>
+      </div>
+
+      <div class="stat-card" data-emoji="👆" style="flex-shrink:0">
+        <h3>Pokes</h3>
+        <div class="val" id="click-count">0</div>
+        <div class="sub">Times you clicked her</div>
+      </div>
+
+      <div class="chat-card">
+        <h3>Say Something</h3>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-in" placeholder="Type here..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chat-send" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MUSIC -->
+<div class="screen" id="screen-music">
+  <div class="screen-title">Music Player</div>
+  <div class="music-layout">
+    <div class="now-playing">
+      <div class="album-art">🎵</div>
+      <div class="track-name">Neon Cascade</div>
+      <div class="track-artist">Stellar Wave · Midnight Sessions</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="progress-times"><span>1:24</span><span>3:48</span></div>
+      <div class="controls">
+        <button class="ctrl-btn">⇄</button>
+        <button class="ctrl-btn">⏮</button>
+        <button class="ctrl-btn play">⏸</button>
+        <button class="ctrl-btn">⏭</button>
+        <button class="ctrl-btn">↺</button>
+      </div>
+    </div>
+    <div class="queue">
+      <h3>Queue</h3>
+      <div class="queue-item active"><div class="qi-thumb" style="background:linear-gradient(135deg,#a78bfa,#ff85a1)">🎵</div><div class="qi-info"><div class="qi-title">Neon Cascade</div><div class="qi-artist">Stellar Wave</div></div><div class="qi-dur">3:48</div></div>
+      <div class="queue-item"><div class="qi-thumb" style="background:linear-gradient(135deg,#34d399,#60a5fa)">🎶</div><div class="qi-info"><div class="qi-title">Glass Cities</div><div class="qi-artist">Auroral</div></div><div class="qi-dur">4:12</div></div>
+      <div class="queue-item"><div class="qi-thumb" style="background:linear-gradient(135deg,#f87171,#fbbf24)">🎸</div><div class="qi-info"><div class="qi-title">Phantom Loop</div><div class="qi-artist">Drifters</div></div><div class="qi-dur">3:05</div></div>
+      <div class="queue-item"><div class="qi-thumb" style="background:linear-gradient(135deg,#818cf8,#34d399)">🎹</div><div class="qi-info"><div class="qi-title">Static Blue</div><div class="qi-artist">Moonsetter</div></div><div class="qi-dur">5:31</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WEATHER -->
+<div class="screen" id="screen-weather">
+  <div class="screen-title">Weather</div>
+  <div class="weather-grid">
+    <div class="weather-main">
+      <div class="weather-icon">⛅</div>
+      <div class="weather-temp">24<sup>°C</sup></div>
+      <div class="weather-desc">Partly Cloudy</div>
+      <div class="weather-loc">📍 Chennai, Tamil Nadu</div>
+    </div>
+    <div class="weather-detail">
+      <div><div class="wd-label">Humidity</div><div class="wd-value" style="color:#34d399">68%</div></div>
+      <div><div class="wd-label">Wind</div><div class="wd-value" style="color:#60a5fa">14 km/h</div></div>
+      <div><div class="wd-label">UV Index</div><div class="wd-value" style="color:#f87171">7 High</div></div>
+    </div>
+    <div class="forecast-row">
+      <div class="fc-day active"><div class="day">MON</div><div class="fc-icon">☀️</div><div class="fc-temp">28°</div></div>
+      <div class="fc-day"><div class="day">TUE</div><div class="fc-icon">⛅</div><div class="fc-temp">24°</div></div>
+      <div class="fc-day"><div class="day">WED</div><div class="fc-icon">🌧</div><div class="fc-temp">21°</div></div>
+      <div class="fc-day"><div class="day">THU</div><div class="fc-icon">⛈</div><div class="fc-temp">19°</div></div>
+      <div class="fc-day"><div class="day">FRI</div><div class="fc-icon">🌦</div><div class="fc-temp">23°</div></div>
+      <div class="fc-day"><div class="day">SAT</div><div class="fc-icon">☀️</div><div class="fc-temp">27°</div></div>
+      <div class="fc-day"><div class="day">SUN</div><div class="fc-icon">☀️</div><div class="fc-temp">29°</div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Temperature Today</h3>
+      <div class="chart-bars">
+        <div class="chart-bar" style="height:40%"></div><div class="chart-bar" style="height:50%"></div><div class="chart-bar" style="height:65%"></div><div class="chart-bar" style="height:80%"></div><div class="chart-bar" style="height:90%"></div><div class="chart-bar" style="height:100%"></div><div class="chart-bar" style="height:95%"></div><div class="chart-bar" style="height:85%"></div><div class="chart-bar" style="height:70%"></div><div class="chart-bar" style="height:60%"></div><div class="chart-bar" style="height:50%"></div><div class="chart-bar" style="height:42%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="screen-settings">
+  <div class="screen-title">Settings</div>
+  <div class="settings-layout">
+    <div class="settings-nav">
+      <div class="settings-nav-item active" onclick="showSettingsPanel('display',this)"><span>🖥</span> Display</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('s2',this)"><span>⚙️</span> Settings</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('anim',this)"><span>✨</span> Animation</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('bot',this)"><span>🤖</span> Bot Deploy</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('sec',this)"><span>🔒</span> Security</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('dev',this)"><span>👩‍💻</span> Developer</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('bot2',this)"><span>🔧</span> Bot Connect</div>
+    </div>
+    <div class="settings-panel">
+      <div id="panel-display">
+        <h2>Display Settings</h2>
+        <div class="setting-group"><div class="setting-group-label">Text</div><div class="setting-row"><div><div class="setting-label">Text Length</div><div class="setting-desc">Control content density</div></div><div class="slider-wrap"><input type="range" class="slider" value="60" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">60</span></div></div></div>
+        <div class="setting-group"><div class="setting-group-label">Graphics</div><div class="setting-row"><div><div class="setting-label">Graphics Quality</div></div><div class="slider-wrap"><input type="range" class="slider" value="75" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">75</span></div></div><div class="setting-row"><div><div class="setting-label">Enable Animations</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+        <div class="setting-group"><div class="setting-group-label">Language</div><div class="setting-row"><div><div class="setting-label">Language</div></div><select class="select-box"><option>English</option><option>Tamil</option><option>Hindi</option></select></div></div>
+      </div>
+      <div id="panel-s2"    style="display:none"><h2>General</h2><div class="setting-group"><div class="setting-group-label">Prefs</div><div class="setting-row"><div><div class="setting-label">Auto Save</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row"><div><div class="setting-label">Notifications</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div></div>
+      <div id="panel-anim"  style="display:none"><h2>Animation</h2><div class="setting-group"><div class="setting-group-label">Motion</div><div class="setting-row"><div><div class="setting-label">Reduce Motion</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div><div class="setting-row"><div><div class="setting-label">Speed</div></div><div class="slider-wrap"><input type="range" class="slider" value="50" oninput="this.nextElementSibling.textContent=this.value"><span class="slider-val">50</span></div></div></div></div>
+      <div id="panel-bot"   style="display:none"><h2>Bot Deploy</h2><div class="setting-group"><div class="setting-group-label">Deploy</div><div class="setting-row"><div><div class="setting-label">Auto Deploy</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div></div>
+      <div id="panel-sec"   style="display:none"><h2>Security</h2><div class="setting-group"><div class="setting-group-label">Auth</div><div class="setting-row"><div><div class="setting-label">Two-Factor Auth</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div></div>
+      <div id="panel-dev"   style="display:none"><h2>Developer</h2><div class="setting-group"><div class="setting-group-label">Debug</div><div class="setting-row"><div><div class="setting-label">Debug Mode</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div></div></div>
+      <div id="panel-bot2"  style="display:none"><h2>Bot Connect</h2><div class="setting-group"><div class="setting-group-label">API</div><div class="setting-row"><div><div class="setting-label">Endpoint</div></div><select class="select-box"><option>Production</option><option>Staging</option></select></div></div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+function showScreen(id,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function showSettingsPanel(id,el){
+  document.querySelectorAll('[id^="panel-"]').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.settings-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).style.display='block';
+  el.classList.add('active');
+}
+
+let clickCount=0;
+const bubbles=[
+  "Heh~ 😁 Hello!","You clicked me!","Eheheh~ 💕","Stop it~! 😳","...I can read minds 👁","Mission accepted! 🕵️","More! More! 🎉","I like you~ 🌸","Waaaah~!! ✨"
+];
+function setBubble(txt){
+  const b=document.getElementById('bubble');
+  b.style.animation='none'; void b.offsetWidth;
+  b.style.animation='bubblePop 0.3s cubic-bezier(.36,2,.6,1)';
+  b.textContent=txt;
+}
+function bounce(){
+  const c=document.getElementById('chibi');
+  c.classList.remove('excited'); void c.offsetWidth;
+  c.classList.add('excited');
+  setTimeout(()=>c.classList.remove('excited'),1100);
+  document.getElementById('motion-lines').style.opacity='1';
+  document.getElementById('happy-marks').style.opacity='1';
+  setTimeout(()=>{
+    document.getElementById('motion-lines').style.opacity='0';
+    document.getElementById('happy-marks').style.opacity='0';
+  },600);
+}
+function spawnSparkles(x,y){
+  const stage=document.getElementById('stage');
+  const emojis=['✨','⭐','💕','🌸','💫','🎀','🍀'];
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    const angle=(Math.random()*280+40)*Math.PI/180;
+    const dist=50+Math.random()*70;
+    s.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    s.style.setProperty('--dy',-Math.abs(Math.sin(angle)*dist)+'px');
+    const r=stage.getBoundingClientRect();
+    s.style.left=(x-r.left-10)+'px';
+    s.style.top=(y-r.top-10)+'px';
+    stage.appendChild(s);
+    setTimeout(()=>s.remove(),950);
+  }
+}
+function onStageClick(e){
+  clickCount++;
+  document.getElementById('click-count').textContent=clickCount;
+  setBubble(bubbles[Math.min(clickCount-1,bubbles.length-1)]);
+  bounce();
+  spawnSparkles(e.clientX,e.clientY);
+  document.getElementById('mood-val').textContent='Excited ✨';
+}
+function setMood(mood,txt,btn){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  setBubble(txt);
+  bounce();
+  const labels={excited:'Excited ✨',happy:'Happy 😁',shy:'Shy 😳',sleepy:'Sleepy 💤',greet:'On Mission 🕵️'};
+  document.getElementById('mood-val').textContent=labels[mood]||mood;
+}
+const replies=["Ehehe~ interesting! 🌸","R-really?! Tell me more! 👀","Heh~ I understand! 😁","You're so fun! 💕","Kyaa! I didn't know that! 😮","Mission noted~ 🕵️","That makes me happy! 😊"];
+let ri=0;
+function sendChat(){
+  const inp=document.getElementById('chat-in');
+  if(!inp.value.trim())return;
+  inp.value='';
+  setBubble(replies[ri%replies.length]);
+  ri++;
+  bounce();
+  document.getElementById('mood-val').textContent='Chatty 💬';
+}
+</script>
+</body>
+</html>
